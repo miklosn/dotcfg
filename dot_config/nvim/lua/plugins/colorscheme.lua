@@ -63,6 +63,9 @@ return {
   -- Bamboo
   { "ribru17/bamboo.nvim", lazy = true },
 
+  -- Cyberdream
+  { "scottmckendry/cyberdream.nvim", lazy = true },
+
   -- Modus (Emacs-inspired, high contrast)
   { "miikanissi/modus-themes.nvim", lazy = true },
 
@@ -72,11 +75,14 @@ return {
   -- Nordic (warmer Nord variant)
   { "AlexvZyl/nordic.nvim", lazy = true },
 
+  -- Pixel (retro pixel-art inspired)
+  { "bjarneo/pixel.nvim", lazy = true },
+
   -- Set default colorscheme
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "nordic",
+      colorscheme = "pixel",
     },
   },
 }
