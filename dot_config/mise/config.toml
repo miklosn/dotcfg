@@ -6,7 +6,7 @@ gcloud = "latest"
 hcl2json = "0.6.8"
 node = "25.8.2"
 "npm:@fission-ai/openspec" = "1.3.1"
-"npm:@earendil-works/pi-coding-agent" = "1.3.0"
+"npm:@earendil-works/pi-coding-agent" = "1.6.0"
 pnpm = "latest"
 python = "3.12.12"
 uv = "latest"
@@ -21,6 +21,8 @@ k9s = "0.51.0"
 
 [settings]
 experimental = true
+# supply-chain gate: never install or resolve releases younger than 7 days
+minimum_release_age = "7d"
 
 [settings.npm]
 package_manager = "bun"
