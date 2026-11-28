@@ -11,6 +11,12 @@ pnpm = "latest"
 python = "3.12.12"
 uv = "latest"
 yazi = "latest"
+task = "3.52.0"
+kubectl = "1.36.4"
+go = "1.26.6"
+terraform = "1.16.5"
+k9s = "0.51.0"
+"npm:@anthropic-ai/claude-code" = "2.1.118"
 
 [settings]
 experimental = true

@@ -63,9 +63,6 @@ return {
   -- Bamboo
   { "ribru17/bamboo.nvim", lazy = true },
 
-  -- Cyberdream
-  { "scottmckendry/cyberdream.nvim", lazy = true },
-
   -- Modus (Emacs-inspired, high contrast)
   { "miikanissi/modus-themes.nvim", lazy = true },
 

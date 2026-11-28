@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 # wt — git worktrees the same way in every repo, no repo-side config.
 #
-#   wt new <branch> [base]   create (or check out) <branch> in a sibling worktree,
-#                            link gitignored agent context, register in herdr
+#   wt new <branch> [base]   create (or check out) <branch> in a sibling worktree
+#                            and link gitignored agent context; prints its path
+#   wt claude <branch> [base] [-- <claude args>]
+#                            wt new, open the worktree as a herdr workspace
+#                            (nested under the repo's), start claude in it, focus it
+#   wt open <branch>         open an existing worktree as a herdr workspace, focus it
 #   wt path <branch>         print the worktree path for <branch>
 #   wt ls                    list worktrees
 #   wt rm <branch|path>      git worktree remove (never deletes the branch)
 #   wt link                  (re)link agent context into the current worktree
-#   wt register              (re)register the current worktree in herdr
+#
+# herdr model: one work stream (branch/worktree) = one workspace, tabs are roles
+# inside it (agent, shell, tests). Only `wt claude` / `wt open` create the
+# workspace, so a worktree an agent made from a root tab adds no sidebar row.
 #
 # Layout: main checkout M -> worktrees at $(dirname M)/worktrees/<branch> when
 # M's parent is a *.nosync project dir (the ~/c convention), otherwise at
@@ -21,11 +28,6 @@ main_checkout() {
   top="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not in a git repo"
   common="$(git rev-parse --git-common-dir)"
   (cd "$top" && cd "$common/.." && pwd)
-}
-
-project_name() { # <main>
-  local parent; parent="$(basename "$(dirname "$1")")"
-  case "$parent" in *.nosync) echo "${parent%.nosync}";; *) basename "$1";; esac
 }
 
 worktree_root() { # <main>
@@ -48,35 +50,85 @@ link_context() { # <main> <wt>
   done
 }
 
-# Open the worktree as a herdr workspace grouped under the main checkout's
-# workspace, labelled by branch (herdr nests it under the parent; same scheme
-# herdr-autotitle uses, so labels stay short on the phone).
-register_herdr() { # <main> <wt> <branch>
-  command -v herdr >/dev/null || return 0
-  [ -S "${HERDR_SOCKET_PATH:-$HOME/.config/herdr/herdr.sock}" ] || return 0
-  local label="$3"
-  herdr worktree open --cwd "$1" --path "$2" --label "$label" --no-focus >/dev/null 2>&1 \
-    || herdr workspace create --cwd "$2" --label "$label" --no-focus >/dev/null 2>&1 || true
+# Create the worktree if missing; prints its path.
+ensure_worktree() { # <branch> [base]
+  local branch="$1" base="${2:-}" main wt
+  main="$(main_checkout)"
+  wt="$(worktree_root "$main")/$branch"
+  if [ ! -d "$wt" ]; then
+    mkdir -p "$(dirname "$wt")"
+    if git -C "$main" show-ref --verify --quiet "refs/heads/$branch"; then
+      git -C "$main" worktree add "$wt" "$branch" >/dev/null
+    elif git -C "$main" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+      git -C "$main" worktree add --track -b "$branch" "$wt" "origin/$branch" >/dev/null
+    else
+      git -C "$main" worktree add -b "$branch" "$wt" ${base:-HEAD} >/dev/null
+    fi
+    link_context "$main" "$wt"
+  fi
+  echo "$wt"
+}
+
+herdr_ready() {
+  command -v herdr >/dev/null && [ -S "${HERDR_SOCKET_PATH:-$HOME/.config/herdr/herdr.sock}" ]
+}
+
+# Open <wt> as a herdr workspace nested under the main checkout's (idempotent).
+# Prints "<workspace_id> <root_pane_id> <root_pane_agent_status>".
+open_workspace() { # <main> <wt> <branch>
+  herdr worktree open --cwd "$1" --path "$2" --label "$3" --no-focus | python3 -c '
+import json, sys
+r = json.load(sys.stdin)["result"]
+print(r["workspace"]["workspace_id"], r["root_pane"]["pane_id"], r["root_pane"].get("agent_status", "unknown"))'
+}
+
+# herdr agent names: [a-z][a-z0-9_-]{0,31}, unique among live agents.
+agent_name() { # <branch>
+  local name
+  name="$(printf '%s' "$1" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9_-]+/-/g; s/^[^a-z]+//; s/-+$//' | cut -c1-28)"
+  [ -n "$name" ] || name="claude"
+  if herdr agent list | python3 -c '
+import json, sys
+agents = json.load(sys.stdin)["result"]["agents"]
+sys.exit(0 if any(a.get("name") == sys.argv[1] for a in agents) else 1)' "$name"; then
+    name="$name-$(date +%s | tail -c 4)"
+  fi
+  echo "$name"
 }
 
 cmd_new() {
-  local branch="${1:-}" base="${2:-}" main wt
-  [ -n "$branch" ] || die "usage: wt new <branch> [base]"
+  [ -n "${1:-}" ] || die "usage: wt new <branch> [base]"
+  ensure_worktree "$1" "${2:-}"
+}
+
+cmd_open() {
+  [ -n "${1:-}" ] || die "usage: wt open <branch>"
+  herdr_ready || die "herdr is not running"
+  local main wt ids
+  main="$(main_checkout)"; wt="$(cmd_path "$1")"
+  ids="$(open_workspace "$main" "$wt" "$1")"
+  herdr workspace focus "${ids%% *}" >/dev/null
+  echo "$wt"
+}
+
+cmd_claude() {
+  local branch="${1:-}" base="" main wt ws pane status name
+  [ -n "$branch" ] || die "usage: wt claude <branch> [base] [-- <claude args>]"
+  shift
+  if [ $# -gt 0 ] && [ "$1" != "--" ]; then base="$1"; shift; fi
+  [ "${1:-}" = "--" ] && shift
+  herdr_ready || die "herdr is not running"
   main="$(main_checkout)"
-  wt="$(worktree_root "$main")/$branch"
-  if [ -d "$wt" ]; then
-    echo "$wt"; exit 0
+  wt="$(ensure_worktree "$branch" "$base")"
+  read -r ws pane status <<<"$(open_workspace "$main" "$wt" "$branch")"
+  if [ "$status" != "unknown" ]; then
+    herdr workspace focus "$ws" >/dev/null
+    echo "wt: $branch already has an agent in $ws ($status); focused it" >&2
+    echo "$wt"; return 0
   fi
-  mkdir -p "$(dirname "$wt")"
-  if git -C "$main" show-ref --verify --quiet "refs/heads/$branch"; then
-    git -C "$main" worktree add "$wt" "$branch" >/dev/null
-  elif git -C "$main" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
-    git -C "$main" worktree add --track -b "$branch" "$wt" "origin/$branch" >/dev/null
-  else
-    git -C "$main" worktree add -b "$branch" "$wt" ${base:-HEAD} >/dev/null
-  fi
-  link_context "$main" "$wt"
-  register_herdr "$main" "$wt" "$branch"
+  name="$(agent_name "$branch")"
+  herdr agent start "$name" --kind claude --pane "$pane" -- "$@" >/dev/null
+  herdr workspace focus "$ws" >/dev/null
   echo "$wt"
 }
 
@@ -98,10 +150,11 @@ cmd_rm() {
 
 case "${1:-}" in
   new)      shift; cmd_new "$@";;
+  claude)   shift; cmd_claude "$@";;
+  open)     shift; cmd_open "$@";;
   path)     shift; cmd_path "$@";;
   ls|list)  git worktree list;;
   rm|remove) shift; cmd_rm "$@";;
   link)     main="$(main_checkout)"; wt="$(git rev-parse --show-toplevel)"; [ "$main" != "$wt" ] && link_context "$main" "$wt";;
-  register) main="$(main_checkout)"; wt="$(git rev-parse --show-toplevel)"; [ "$main" != "$wt" ] && register_herdr "$main" "$wt" "$(git branch --show-current)";;
-  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 1;;
+  *) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 1;;
 esac
