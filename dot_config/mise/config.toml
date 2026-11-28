@@ -17,7 +17,10 @@ go = "1.26.6"
 terraform = "1.16.5"
 k9s = "0.51.0"
 "github:Wilfred/difftastic" = "0.72.0"
-"npm:@anthropic-ai/claude-code" = "2.1.118"
+# mac: neovim from Homebrew; VMs: apt's neovim is too old for LazyVim
+neovim = { version = "0.12.6", os = ["linux"] }
+# VMs install claude natively at a pinned version (ws bootstrap.sh)
+"npm:@anthropic-ai/claude-code" = { version = "2.1.118", os = ["macos"] }
 
 [settings]
 experimental = true
