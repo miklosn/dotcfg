@@ -1,2 +1,10 @@
 .config/llm/secrets/*
 !.config/llm/secrets/README.md
+{{ if eq .chezmoi.os "linux" -}}
+{{   if eq .chezmoi.osRelease.id "omarchy" -}}
+# Omarchy owns these: its theme and font switchers rewrite them
+.config/nvim
+.config/nvim/**
+.config/starship.toml
+{{   end -}}
+{{ end -}}
