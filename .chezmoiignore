@@ -6,5 +6,7 @@
 .config/nvim
 .config/nvim/**
 .config/starship.toml
+.config/kitty
+.config/kitty/**
 {{   end -}}
 {{ end -}}
