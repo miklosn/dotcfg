@@ -1,20 +1,25 @@
 [mgr]
 ratio = [1,2,4]
 
+# %s: the selected files, shell-quoted by yazi (it replaced "$@" in openers)
 [opener]
-edit = [{ run = 'nvim "$@"', block = true }]
+edit = [{ run = 'nvim %s', block = true }]
 markdown = [
-  { run = 'glow -p "$@"', block = true, desc = "Preview with glow" },
-  { run = 'nvim "$@"', block = true, desc = "Edit with nvim" },
+  { run = 'glow -p %s', block = true, desc = "Preview with glow" },
+  { run = 'nvim %s', block = true, desc = "Edit with nvim" },
+]
+drawio = [
+  { run = 'open -a "draw.io" %s', orphan = true, desc = "Open with draw.io", for = "macos" },
 ]
 text = [
-  { run = 'nvim "$@"', block = true, desc = "Edit with nvim" },
-  { run = 'bat --paging=always "$@"', block = true, desc = "View with bat" },
+  { run = 'nvim %s', block = true, desc = "Edit with nvim" },
+  { run = 'bat --paging=always %s', block = true, desc = "View with bat" },
 ]
 
 [open]
 prepend_rules = [
   { url = "*.md", use = "markdown" },
+  { url = "*.drawio", use = "drawio" },
   { url = "*.{yaml,yml}", use = "text" },
   { mime = "text/*", use = "text" },
   { mime = "application/json", use = "text" },
