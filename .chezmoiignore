@@ -2,11 +2,14 @@
 !.config/llm/secrets/README.md
 {{ if eq .chezmoi.os "linux" -}}
 {{   if eq .chezmoi.osRelease.id "omarchy" -}}
-# Omarchy owns these: its theme and font switchers rewrite them
+# Omarchy owns these: its theme and font switchers rewrite them. Omarchy has
+# no yazi theme; without a flavor yazi draws in the terminal's palette, which
+# Omarchy themes.
 .config/nvim
 .config/nvim/**
 .config/starship.toml
 .config/kitty
 .config/kitty/**
+.config/yazi/theme.toml
 {{   end -}}
 {{ end -}}
