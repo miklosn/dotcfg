@@ -1,0 +1,6 @@
+{
+  "openai_base_url": "https://openrouter.ai/api/v1",
+  "openai_model": "deepseek/deepseek-v4.1-flash-1017",
+  "context-size-tokens": 262144,
+  "max_async_subagents": 3
+}

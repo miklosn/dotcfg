@@ -9,7 +9,7 @@ and friends contain paths rather than secrets.
 
 | File | Used by |
 |---|---|
-| `openrouter` | `llm openrouter-*` fish profiles, pi's `openrouter` provider |
+| `openrouter` | `llm openrouter-*` fish profiles, pi's `openrouter` provider, the `late` fish function |
 | `hai` | `llm hai`, `llm hai-sonnet`, pi's `hai` provider |
 | `jira` | opencode's `mcp-atlassian` (both the Jira and Confluence tokens) |
 
@@ -18,6 +18,7 @@ How each consumer reads it:
 - fish profiles: `set -l key (cat ~/.config/llm/secrets/<name>)`
 - pi: `"apiKey": "!cat ~/.config/llm/secrets/<name>"` in `~/.pi/agent/models.json`
 - opencode: `"{file:~/.config/llm/secrets/jira}"` in `~/.config/opencode/opencode.json`
+- late: the `late` fish function exports it as `OPENAI_API_KEY` for that one command
 
 Populate or refresh with `~/.config/llm/populate-secrets.sh`.
 
