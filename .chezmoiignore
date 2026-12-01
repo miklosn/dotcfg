@@ -13,3 +13,8 @@
 .config/yazi/theme.toml
 {{   end -}}
 {{ end -}}
+{{ if not (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy")) -}}
+# Hyprland key overrides; only Omarchy runs Hyprland.
+.config/hypr
+.config/hypr/**
+{{ end -}}
