@@ -1,0 +1,7 @@
+{{- if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") -}}
+#!/bin/sh
+# Omarchy renders themed/yazi-theme.toml.tpl into its current theme on every
+# theme switch; yazi reads it through this symlink.
+mkdir -p "$HOME/.config/yazi"
+ln -sfn "$HOME/.local/state/omarchy/current/theme/yazi-theme.toml" "$HOME/.config/yazi/theme.toml"
+{{ end -}}
