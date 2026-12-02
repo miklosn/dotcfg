@@ -8,8 +8,9 @@
 .config/nvim
 .config/nvim/**
 .config/starship.toml
-.config/kitty
-.config/kitty/**
+# Except the kitty keymap shared with the mac; Omarchy's kitty.conf includes it.
+.config/kitty/*
+!.config/kitty/keymap.conf
 .config/yazi/theme.toml
 {{   end -}}
 {{ end -}}

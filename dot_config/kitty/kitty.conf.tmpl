@@ -37,50 +37,8 @@ window_border_width     1pt
 macos_option_as_alt yes
 
 # =============================================================================
-# KEYBINDINGS - Unified UX with AeroSpace
-# =============================================================================
-# Philosophy: Cmd = kitty prefix (like L.Opt = aerospace prefix)
-#   - Numbers: tabs (like workspaces)
-#   - Shift: move/alternate action
-#   - Space: fullscreen/stack toggle
-#   - /: layout cycle
-#   - Enter: new
-
-# Windows
-map cmd+[ previous_window
-map cmd+] next_window
-map cmd+up move_window_to_top
-map cmd+enter new_window_with_cwd
-map cmd+w close_window
-map cmd+shift+d close_tab
-
-# Tabs
-map cmd+shift+[ previous_tab
-map cmd+shift+] next_tab
-map cmd+t new_tab_with_cwd
-# cmd+tab is macOS app switcher - can't use
-map cmd+1 goto_tab 1
-map cmd+2 goto_tab 2
-map cmd+3 goto_tab 3
-map cmd+4 goto_tab 4
-map cmd+5 goto_tab 5
-map cmd+6 goto_tab 6
-map cmd+7 goto_tab 7
-map cmd+8 goto_tab 8
-map cmd+9 goto_tab 9
-
-# Layout (z=zoom/stack like aerospace fullscreen, shift+l=cycle)
-map cmd+z toggle_layout stack
-map cmd+shift+l next_layout
-
-# Scrollback & Search
-map cmd+k scroll_to_prompt -1
-map cmd+j scroll_to_prompt 1
-map cmd+f show_scrollback
-
-# Hints (keyboard-driven selection)
-map cmd+e open_url_with_hints
-map cmd+; kitten hints --type path --program -
+# KEYBINDINGS: keymap.conf, shared with kitty on Omarchy (Cmd = Super there)
+include keymap.conf
 
 
 # Tab bar
@@ -968,7 +926,7 @@ shell_integration enabled
 #: New window
 
 # map kitty_mod+enter new_window
-map cmd+enter       new_window_with_cwd
+# map cmd+enter       new_window_with_cwd  (in keymap.conf)
 
 #::  You can open a new kitty window running an arbitrary program, for
 #::  example::
@@ -1119,7 +1077,7 @@ map cmd+enter       new_window_with_cwd
 #: New tab
 
 # map kitty_mod+t new_tab
-map cmd+t       new_tab_with_cwd
+# map cmd+t       new_tab_with_cwd  (in keymap.conf)
 
 #: Close tab
 
@@ -1128,7 +1086,7 @@ map cmd+t       new_tab_with_cwd
 
 #: Close OS window
 
-map shift+cmd+w close_os_window
+# map shift+cmd+w close_os_window  (in keymap.conf)
 
 #: Move tab forward
 
