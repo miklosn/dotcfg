@@ -6,17 +6,17 @@ hash = "17ebde15c4349f90aedbc45984b98db2"
 [[plugin.deps]]
 use = "yazi-rs/plugins:git"
 rev = "1ef5fe0"
-hash = "27ca02f49fd236b5cc7bf03c243859fe"
+hash = "347cc6b190eb0c2fd60513cc7ae37412"
 
 [[flavor.deps]]
 use = "dangooddd/kanagawa"
 rev = "a0b1d9d"
-hash = "abfb0b2371259b2c8adfc7b617c3d7e5"
+hash = "b33673cdc5d3d68b478085e3e06182d9"
 
 [[flavor.deps]]
 use = "Chromium-3-Oxide/everforest-medium"
 rev = "0158f0f"
-hash = "dbbbfe681e156c28303efb1f44b6cbc4"
+hash = "a7c36abf0b13289aceb1c20a17c6a63e"
 
 [[flavor.deps]]
 use = "BennyOe/tokyo-night"
