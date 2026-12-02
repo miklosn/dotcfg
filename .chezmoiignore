@@ -15,7 +15,9 @@
 {{   end -}}
 {{ end -}}
 {{ if not (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy")) -}}
-# Hyprland key overrides; only Omarchy runs Hyprland.
+# Hyprland key overrides and themed templates; only Omarchy runs Hyprland.
 .config/hypr
 .config/hypr/**
+.config/omarchy
+.config/omarchy/**
 {{ end -}}
