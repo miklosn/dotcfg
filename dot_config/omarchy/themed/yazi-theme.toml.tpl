@@ -1,7 +1,5 @@
 [mgr]
 cwd = { fg = "{{ cyan }}" }
-hovered = { fg = "{{ bright_foreground }}", bg = "{{ selection }}" }
-preview_hovered = { fg = "{{ bright_foreground }}", bg = "{{ selection }}" }
 find_keyword = { fg = "{{ yellow }}", bold = true }
 find_position = { fg = "{{ magenta }}", bold = true }
 marker_copied = { fg = "{{ green }}", bg = "{{ green }}" }
@@ -12,6 +10,11 @@ count_copied = { fg = "{{ background }}", bg = "{{ green }}" }
 count_cut = { fg = "{{ background }}", bg = "{{ red }}" }
 count_selected = { fg = "{{ background }}", bg = "{{ yellow }}" }
 border_style = { fg = "{{ muted }}" }
+
+[indicator]
+parent = { fg = "{{ bright_foreground }}", bg = "{{ selection }}" }
+current = { fg = "{{ background }}", bg = "{{ accent }}" }
+preview = { underline = true }
 
 [tabs]
 active = { fg = "{{ background }}", bg = "{{ accent }}", bold = true }
@@ -40,10 +43,11 @@ perm_sep = { fg = "{{ muted }}" }
 
 [filetype]
 rules = [
-  { url = "*", is = "orphan", fg = "{{ red }}" },
-  { mime = "image/*", fg = "{{ magenta }}" },
-  { mime = "{audio,video}/*", fg = "{{ yellow }}" },
-  { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "{{ red }}" },
+  { mime = "**/image/*", fg = "{{ magenta }}" },
+  { mime = "**/{audio,video}/*", fg = "{{ yellow }}" },
+  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "{{ red }}" },
+  { mime = "**/application/{pdf,doc,rtf}", fg = "{{ cyan }}" },
+  { url = "*", is = "orphan", bg = "{{ red }}" },
   { url = "*", is = "exec", fg = "{{ green }}" },
-  { url = "*/", fg = "{{ blue }}" },
+  { url = "*/", fg = "{{ accent }}" },
 ]
