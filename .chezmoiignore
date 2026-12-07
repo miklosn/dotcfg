@@ -16,6 +16,10 @@
 {{ end -}}
 {{ if not (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy")) -}}
 # Hyprland key overrides and themed templates; only Omarchy runs Hyprland.
+# kanata's SpaceFN config is for bootstrap's kanata service on Omarchy (the
+# mac keeps its own kanata setup).
+.config/kanata
+.config/kanata/**
 .config/hypr
 .config/hypr/**
 .config/omarchy
