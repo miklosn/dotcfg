@@ -4,8 +4,9 @@
 #   wt new <branch> [base]   create (or check out) <branch> in a sibling worktree
 #                            and link gitignored agent context; prints its path
 #   wt claude <branch> [base] [-- <claude args>]
+#   wt pi <branch> [base] [-- <pi args>]
 #                            wt new, open the worktree as a herdr workspace
-#                            (nested under the repo's), start claude in it, focus it
+#                            (nested under the repo's), start the agent in it, focus it
 #   wt open <branch>         open an existing worktree as a herdr workspace, focus it
 #   wt path <branch>         print the worktree path for <branch>
 #   wt ls                    list worktrees
@@ -13,7 +14,7 @@
 #   wt link                  (re)link agent context into the current worktree
 #
 # herdr model: one work stream (branch/worktree) = one workspace, tabs are roles
-# inside it (agent, shell, tests). Only `wt claude` / `wt open` create the
+# inside it (agent, shell, tests). Only `wt claude|pi` / `wt open` create the
 # workspace, so a worktree an agent made from a root tab adds no sidebar row.
 #
 # Layout: main checkout M -> worktrees at $(dirname M)/worktrees/<branch> when
@@ -42,7 +43,7 @@ worktree_root() { # <main>
 # for context files that ~/.gitignore keeps out of the repo.
 link_context() { # <main> <wt>
   local f rel
-  for f in AGENTS.md CLAUDE.md .claude .wtp.yml; do
+  for f in AGENTS.md CLAUDE.md .claude .pi .wtp.yml; do
     [ -e "$1/$f" ] || continue
     [ -e "$2/$f" ] && continue
     rel="$(python3 -c 'import os,sys;print(os.path.relpath(sys.argv[1],sys.argv[2]))' "$1/$f" "$2")"
@@ -83,10 +84,10 @@ print(r["workspace"]["workspace_id"], r["root_pane"]["pane_id"], r["root_pane"].
 }
 
 # herdr agent names: [a-z][a-z0-9_-]{0,31}, unique among live agents.
-agent_name() { # <branch>
+agent_name() { # <branch> <kind>
   local name
   name="$(printf '%s' "$1" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9_-]+/-/g; s/^[^a-z]+//; s/-+$//' | cut -c1-28)"
-  [ -n "$name" ] || name="claude"
+  [ -n "$name" ] || name="$2"
   if herdr agent list | python3 -c '
 import json, sys
 agents = json.load(sys.stdin)["result"]["agents"]
@@ -111,10 +112,10 @@ cmd_open() {
   echo "$wt"
 }
 
-cmd_claude() {
-  local branch="${1:-}" base="" main wt ws pane status name
-  [ -n "$branch" ] || die "usage: wt claude <branch> [base] [-- <claude args>]"
-  shift
+cmd_agent() { # <kind> <branch> [base] [-- <agent args>]
+  local kind="$1" branch="${2:-}" base="" main wt ws pane status name prompt=""
+  [ -n "$branch" ] || die "usage: wt $kind <branch> [base] [-- <$kind args>]"
+  shift 2
   if [ $# -gt 0 ] && [ "$1" != "--" ]; then base="$1"; shift; fi
   [ "${1:-}" = "--" ] && shift
   herdr_ready || die "herdr is not running"
@@ -126,8 +127,14 @@ cmd_claude() {
     echo "wt: $branch already has an agent in $ws ($status); focused it" >&2
     echo "$wt"; return 0
   fi
-  name="$(agent_name "$branch")"
-  herdr agent start "$name" --kind claude --pane "$pane" -- "$@" >/dev/null
+  # herdr refuses to type multi-line args into the shell, so a multi-line
+  # trailing prompt is submitted once the agent is up instead.
+  if [ $# -gt 0 ] && [[ "${!#}" == *$'\n'* ]]; then
+    prompt="${!#}"; set -- "${@:1:$#-1}"
+  fi
+  name="$(agent_name "$branch" "$kind")"
+  herdr agent start "$name" --kind "$kind" --pane "$pane" -- "$@" >/dev/null
+  [ -z "$prompt" ] || herdr agent prompt "$name" "$prompt" >/dev/null
   herdr workspace focus "$ws" >/dev/null
   echo "$wt"
 }
@@ -142,7 +149,7 @@ cmd_rm() {
   [ -n "${1:-}" ] || die "usage: wt rm <branch|path>"
   local target="$1" f; [ -d "$target" ] || target="$(cmd_path "$1")"
   # our context symlinks are untracked; drop them so git does not refuse
-  for f in AGENTS.md CLAUDE.md .claude .wtp.yml; do
+  for f in AGENTS.md CLAUDE.md .claude .pi .wtp.yml; do
     [ -L "$target/$f" ] && rm "$target/$f"
   done
   git worktree remove "$target"
@@ -150,11 +157,11 @@ cmd_rm() {
 
 case "${1:-}" in
   new)      shift; cmd_new "$@";;
-  claude)   shift; cmd_claude "$@";;
+  claude|pi) cmd_agent "$@";;
   open)     shift; cmd_open "$@";;
   path)     shift; cmd_path "$@";;
   ls|list)  git worktree list;;
   rm|remove) shift; cmd_rm "$@";;
   link)     main="$(main_checkout)"; wt="$(git rev-parse --show-toplevel)"; [ "$main" != "$wt" ] && link_context "$main" "$wt";;
-  *) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 1;;
+  *) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 1;;
 esac
