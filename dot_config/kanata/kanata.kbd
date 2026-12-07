@@ -7,12 +7,12 @@
 ;; text.
 
 ;; Only the MacBook's built-in keyboard: external keyboards have these layers
-;; in their own firmware. Name from /proc/bus/input/devices; the trackpad
-;; shares it but has no keys, so kanata leaves it alone.
+;; in their own firmware. Selected by path, not name: the trackpad has the
+;; same name and kanata would grab it too, leaving it dead.
 (defcfg
   process-unmapped-keys yes
-  linux-dev-names-include (
-    "Apple Inc. Apple Internal Keyboard / Trackpad"
+  linux-dev (
+    /dev/input/by-path/pci-0000:04:00.1-usb-0:5:1.1-event-kbd
   )
 )
 
