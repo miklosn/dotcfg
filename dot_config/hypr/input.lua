@@ -76,5 +76,7 @@
 hl.config({
   input = {
     kb_options = "ctrl:nocaps,lv3:ralt_switch",
+    -- Content follows the fingers, as on macOS.
+    touchpad = { natural_scroll = true },
   },
 })
