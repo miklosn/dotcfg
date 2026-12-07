@@ -71,9 +71,10 @@
 -- hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.focus({ direction = "r" })) end })
 
 -- Right Alt becomes AltGr (not Mod1), so Hyprland's ALT bindings take Left Alt
--- only and Right Alt stays free for typing. Keeps Omarchy's own option.
+-- only and Right Alt stays free for typing. Caps Lock is Ctrl, replacing
+-- Omarchy's shift_caps_compose (both claim the key), so there is no Compose key.
 hl.config({
   input = {
-    kb_options = "omarchy:shift_caps_compose,lv3:ralt_switch",
+    kb_options = "ctrl:nocaps,lv3:ralt_switch",
   },
 })
