@@ -2,7 +2,7 @@
 # Battery Max bar widget, pinned to a commit of its own repo.
 [".config/omarchy/plugins/io.github.miklosn.battery-max"]
     type = "archive"
-    url = "https://github.com/miklosn/battery-max/archive/523d2c073ab091ab3a6b936ea4e8a6d1c49724af.tar.gz"
-    checksum.sha256 = "96d9b7825aae49655a65ba9a4ab64a2bfe45da9850e5456d21840e2f1673db3f"
+    url = "https://github.com/miklosn/battery-max/archive/81d69fb1c00cceb9f96c94c6cdd7f0831c6094ff.tar.gz"
+    checksum.sha256 = "8441b5bbe991322c1ee75dec0cd9a0a6aa737ab34808535602dfb675ed238058"
     stripComponents = 1
 {{ end -}}
