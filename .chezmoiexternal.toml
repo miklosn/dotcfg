@@ -1,0 +1,8 @@
+{{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") -}}
+# Battery Max bar widget, pinned to a commit of its own repo.
+[".config/omarchy/plugins/io.github.miklosn.battery-max"]
+    type = "archive"
+    url = "https://github.com/miklosn/battery-max/archive/523d2c073ab091ab3a6b936ea4e8a6d1c49724af.tar.gz"
+    checksum.sha256 = "96d9b7825aae49655a65ba9a4ab64a2bfe45da9850e5456d21840e2f1673db3f"
+    stripComponents = 1
+{{ end -}}

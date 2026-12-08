@@ -1,3 +1,5 @@
+# The repo's own docs, not a dotfile.
+README.md
 .config/llm/secrets/*
 !.config/llm/secrets/README.md
 {{ if eq .chezmoi.os "linux" -}}
