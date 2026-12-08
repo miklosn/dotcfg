@@ -1,0 +1,11 @@
+{{- if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "omarchy") -}}
+#!/bin/sh
+# Omarchy owns and rewrites shell.json, so the bar layout is set through its
+# CLI instead. Every step leaves an already-placed widget alone, so reruns are
+# no-ops. omarchy.power goes to the tray drawer rather than off the bar: its
+# panel can't open without its widget.
+set -e
+omarchy bar put io.github.miklosn.battery-max
+omarchy bar move io.github.miklosn.battery-max --after omarchy.network
+omarchy bar move omarchy.power --section tray
+{{ end -}}
