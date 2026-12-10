@@ -76,6 +76,8 @@
 hl.config({
   input = {
     kb_options = "ctrl:nocaps,lv3:ralt_switch",
+    -- Omarchy's 250 ms fired repeats on ordinary keypresses.
+    repeat_delay = 400,
     -- Content follows the fingers, as on macOS.
     touchpad = { natural_scroll = true },
   },
