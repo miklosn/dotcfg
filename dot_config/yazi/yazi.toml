@@ -5,8 +5,8 @@ ratio = [1,2,4]
 [opener]
 edit = [{ run = 'nvim %s', block = true }]
 markdown = [
-  { run = 'glow -p %s', block = true, desc = "Preview with glow" },
   { run = 'nvim %s', block = true, desc = "Edit with nvim" },
+  { run = 'glow -p %s', block = true, desc = "Preview with glow" },
 ]
 drawio = [
   { run = 'open -a "draw.io" %s', orphan = true, desc = "Open with draw.io", for = "macos" },
