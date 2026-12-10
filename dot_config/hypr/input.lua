@@ -78,7 +78,12 @@ hl.config({
     kb_options = "ctrl:nocaps,lv3:ralt_switch",
     -- Omarchy's 250 ms fired repeats on ordinary keypresses.
     repeat_delay = 400,
-    -- Content follows the fingers, as on macOS.
-    touchpad = { natural_scroll = true },
+    -- Content follows the fingers, as on macOS: mouse wheel and touchpad.
+    natural_scroll = true,
+    touchpad = {
+      natural_scroll = true,
+      -- Omarchy's 0.4 felt too fast and jumpy on the MacBook trackpad.
+      scroll_factor = 0.25,
+    },
   },
 })
