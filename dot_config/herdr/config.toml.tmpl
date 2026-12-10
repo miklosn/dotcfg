@@ -14,6 +14,7 @@ name = "catppuccin"
 auto_switch = false
 
 [ui]
+sidebar_max_width = 44
 sidebar_collapsed_mode = "compact"
 show_agent_labels_on_pane_borders = true
 # "+ new workspace" otherwise clones the current window's name and folder,
@@ -25,26 +26,26 @@ agent_panel_sort = "spaces"
 enabled = false
 
 # Sidebar rows. Model: one work stream (branch/worktree) = one workspace,
-# nested under the repo's root workspace; tabs are roles inside it (agent,
-# shell, tests). The workspace label already carries the branch, so agent rows
-# show workspace + what the agent is doing (its live title; herdr-autotitle
-# copies the same into the tab label). Start work streams with `wt claude`.
+# nested under the repo's root workspace; `wt` labels worktree workspaces with
+# the branch minus its type prefix. Spaces: one row each, no branch token (a
+# worktree's label is its branch; root checkouts stay on main). Agents: lead
+# with what the agent is doing (its live title), then where; "idle" is hidden
+# because the icon already says it.
 [ui.sidebar.agents]
 rows = [
-  ["state_icon", "workspace", "tab"],
-  ["agent", "state_text"],
+  ["state_icon", { token = "tab", bold = true }],
+  [{ token = "workspace", dim = true }, "agent", { token = "state_text", rules = [{ equals = "idle", hide = true }] }],
 ]
 
 [ui.sidebar.agents.rows_by_agent]
 claude = [
-  ["state_icon", "workspace"],
-  ["terminal_title_stripped", "state_text"],
+  ["state_icon", { token = "terminal_title_stripped", bold = true }],
+  [{ token = "workspace", dim = true }, { token = "state_text", rules = [{ equals = "idle", hide = true }] }],
 ]
 
 [ui.sidebar.spaces]
 rows = [
-  ["state_icon", "workspace"],
-  ["branch", "git_status"],
+  ["state_icon", "workspace", "git_status"],
 ]
 
 [ui.toast]
