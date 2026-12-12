@@ -23,9 +23,10 @@ README.md
 .config/omarchy
 .config/omarchy/**
 {{ end -}}
-{{ if not (and (eq .chezmoi.os "linux") (eq .chezmoi.hostname "omarchy-mbp")) -}}
+{{ if not (and (eq .chezmoi.os "linux") (has .chezmoi.hostname (list "omarchy-mbp" "fedora-mbp"))) -}}
 # kanata's SpaceFN config names n707jt's built-in keyboard by its device path,
-# so it only fits that machine; the mac keeps its own kanata setup.
+# so it only fits that machine (Omarchy and Fedora); the mac keeps its own
+# kanata setup.
 .config/kanata
 .config/kanata/**
 {{ end -}}
